@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OHardn
+Comment=Linux host hardening auditor
+Exec=OHardn
+Icon=utilities-terminal
+Terminal=true
+Categories=Security;System;Utility;
+Keywords=hardening;linux;sysctl;sudoers;suid;audit;owlsec;

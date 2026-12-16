@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ohardn"
+version = "1.0"
+description = "Linux host hardening auditor — read-only, audit-only checks of kernel/sysctl (live vs persisted, with drift), users & authentication, sudoers, filesystem (world-writable, SUID/SGID, critical file perms), systemd services & timers and network exposure, with a weighted 0–100 score, A–F grade, per-finding remediation, JSON baseline snapshots + regression diff and TXT/MD/JSON/CSV export"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+keywords = ["hardening", "linux", "sysctl", "sudoers", "suid", "cis", "baseline", "audit", "owlsec"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OHardn = "ohardn.entry_point:main"
+
+[tool.setuptools]
+packages = ["ohardn"]
