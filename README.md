@@ -19,10 +19,7 @@ sysctl · users · sudoers · filesystem · SUID/SGID · services · network · 
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY.** Audit only hosts you own or are permitted to
-> assess. **OHardn is strictly audit-only** — it never changes a system setting.
-> `--suggest` writes a recommended snippet to a path you choose; it is never
-> applied automatically.
+> ⚠️ **AUTHORISED USE ONLY** — Audit only hosts you own or are permitted to assess. **OHardn is strictly audit-only** — it never changes a system setting. `--suggest` writes a recommended snippet to a path you choose; it is never applied automatically. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -61,6 +58,13 @@ baseline so I can catch regressions — and never, ever touches a setting.
 - **Baseline / diff** — JSON snapshots + regression diff
 - `--suggest` sysctl snippet writer (never applied), `--root` for mounted images / chroots
 - Export: **TXT · Markdown · JSON · CSV**, interactive menu TUI + full non-interactive CLI
+
+## ⚙️ Requirements
+
+- **Linux**
+- Prebuilt binary: nothing else needed
+- From source: Python 3.8+, standard library only
+- System tools: `systemctl` (optional, for the services module)
 
 ## 📥 Install
 
