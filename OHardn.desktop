@@ -1,5 +1,6 @@
 [Desktop Entry]
 Type=Application
+Version=1.0
 Name=OHardn
 Comment=Linux host hardening auditor
 Exec=OHardn
