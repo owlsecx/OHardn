@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from .accepted import accepted_text
+from .recognise import sudoers_problem
+from .accepted import load_accepted
+from .accepted import apply_accepted
 import json
 from datetime import datetime
 from pathlib import Path
@@ -29,9 +33,19 @@ _LAST: Dict[str, Any] = {}
 def _remember(rep: Dict[str, Any]) -> None:
     _LAST["report"] = rep
 
+def _without_accepted(rep: Dict[str, Any]) -> Dict[str, Any]:
+    """Leave out what the list of the settings accepts."""
+    if CONFIG.get("accept_file"):
+        try:
+            rep = apply_accepted(rep, load_accepted(CONFIG["accept_file"]))
+        except (OSError, ValueError) as e:
+            err("Accepted list not used: " + str(e))
+    return rep
+
+
 def _run_live(sections: List[str], **kw: Any) -> Dict[str, Any]:
     print()
-    rep = run_audit(sections, live=True, **kw)
+    rep = _without_accepted(run_audit(sections, live=True, **kw))
     _remember(rep)
     return rep
 
@@ -138,9 +152,13 @@ def module_sudo_file() -> None:
         err("No path entered."); return
     if not Path(p).expanduser().exists():
         err(f"Not found: {p}"); return
-    rep = run_audit(["sudo"], sudoers_path=p)
+    why = sudoers_problem(Path(p).expanduser())
+    if why:
+        err("Not graded: " + why); return
+    rep = _without_accepted(run_audit(["sudo"], sudoers_path=p))
     _remember(rep)
     render_findings(rep, ["sudo"])
+    print(accepted_text(rep), end="")
     sp = sudoers_summary(p)
     if sp and sp.rules:
         section("Parsed rules")

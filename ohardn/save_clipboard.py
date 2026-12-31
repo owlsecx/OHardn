@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .html_report import report_to_html
 import re
 import subprocess
 import sys
@@ -126,6 +127,7 @@ def offer_export(report: Dict[str, Any], label: str = "audit") -> None:
     print(f"  {color('[2]', C.GREEN)}  Markdown")
     print(f"  {color('[3]', C.GREEN)}  JSON")
     print(f"  {color('[4]', C.GREEN)}  CSV")
+    print(f"  {color('[5]', C.GREEN)}  HTML")
     fmt = input(color("  [»] Format [1]: ", C.CYAN)).strip() or "1"
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
     host = re.sub(r"[^A-Za-z0-9_.-]", "_", report["host"]["hostname"])
@@ -136,6 +138,8 @@ def offer_export(report: Dict[str, Any], label: str = "audit") -> None:
         data, ext = report_to_json(report), ".json"
     elif fmt == "4":
         data, ext = report_to_csv(report), ".csv"
+    elif fmt == "5":
+        data, ext = report_to_html(report), ".html"
     else:
         data, ext = report_to_txt(report), ".txt"
     offer_save(data, base + ext, ask_first=False)

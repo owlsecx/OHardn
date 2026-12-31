@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from .accepted import apply_accepted
+from .accepted import load_accepted
+from .recognise import sudoers_problem
 import argparse
 import sys
 from pathlib import Path
@@ -28,6 +31,7 @@ _EPILOG = """examples:
   OHardn --fs --quick-fs               permission checks without the tree walk
   OHardn --all --json -o report.json   machine-readable output
   OHardn --all --format md -o rep.md   Markdown report
+  OHardn --all -o report.html --accept accepted.json   known exceptions stay out of the score
   OHardn --all --fail-on high          exit 2 if any high/critical finding (CI)
   OHardn --all --fail-on C             exit 2 if grade is worse than C
   OHardn --all --save-baseline         snapshot to ~/OHardn/baselines/<host>.json
@@ -75,8 +79,10 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--network", action="store_true", help="listening socket summary")
     o = ap.add_argument_group("output")
     o.add_argument("--json", action="store_true", help="JSON output (same as --format json)")
-    o.add_argument("--format", choices=sorted(_FORMATS), help="txt | md | json | csv")
-    o.add_argument("-o", "--output", metavar="FILE", help="write report to FILE")
+    o.add_argument("--format", choices=sorted(_FORMATS), help="txt | md | json | csv | html")
+    o.add_argument("-o", "--output", metavar="FILE",
+                   help="write the report to a file; its ending decides the format")
+    o.add_argument("--accept", metavar="FILE", help="JSON list of accepted findings (see the README)")
     o.add_argument("-q", "--quiet", action="store_true", help="only print the score line")
     o.add_argument("--show-passed", action="store_true", help="include passed checks")
     o.add_argument("--no-color", action="store_true", help="disable ANSI colours")
@@ -131,11 +137,29 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
     if a.all or not sections:
         sections = list(ALL_SECTIONS) if not suggest_only else ["sysctl"]
 
+    if a.root and not any((Path(CONFIG["root"]) / d).is_dir() for d in ("etc", "usr", "bin")):
+        print(f"[ERROR] not graded: no Linux file system under {a.root}", file=sys.stderr)
+        return 1
+    if a.sudoers:
+        why = sudoers_problem(Path(a.sudoers).expanduser())
+        if why:
+            print(f"[ERROR] not graded: {a.sudoers} ({why})", file=sys.stderr)
+            return 1
+    accepted = []
+    if a.accept or CONFIG.get("accept_file"):
+        try:
+            accepted = load_accepted(a.accept or CONFIG["accept_file"])
+        except (OSError, ValueError) as e:
+            print(f"[ERROR] {e}", file=sys.stderr)
+            return 1
+
     machine = a.json or a.format in ("json", "csv")
     live = sys.stderr.isatty() and not machine and not a.quiet and not a.output
     if live:
         banner()
     report = run_audit(sections, live=False, sudoers_path=a.sudoers, deep_fs=not a.quick_fs)
+    if accepted:
+        report = apply_accepted(report, accepted)
     rc = 0
 
     if a.suggest:
@@ -168,7 +192,8 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
         diff = diff_baseline(base, report)
         report["diff"] = diff
 
-    fmt = "json" if a.json else (a.format or ("txt" if a.output else ""))
+    by_name = Path(a.output).suffix.lower().lstrip(".") if a.output else ""
+    fmt = "json" if a.json else (a.format or (by_name if by_name in _FORMATS else "txt" if a.output else ""))
     if a.quiet:
         line = (f"OHardn {report['host']['hostname']}: score {report['score']}/100 "
                 f"grade {report['grade']} | " +

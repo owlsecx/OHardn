@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .accepted import accepted_text
 import textwrap
 from typing import Any, Dict, List, Optional
 
@@ -107,3 +108,4 @@ def render_report(report: Dict[str, Any], verbose: bool = True) -> None:
          f"{len(report['findings'])} checks, {len(report['skipped'])} skip note(s).")
     if not report["host"]["root"]:
         hint("Run with sudo for complete shadow / sudoers / filesystem coverage.")
+    print(accepted_text(report), end="")

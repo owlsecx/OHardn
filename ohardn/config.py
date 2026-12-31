@@ -15,6 +15,7 @@ _CONFIG_FILE  = _APP_DIR / "config.json"
 _BASELINE_DIR = _APP_DIR / "baselines"
 
 _DEFAULT_CONFIG: Dict[str, Any] = {
+    "accept_file":      "",
     "root":               "/",
     "cmd_timeout":        8.0,
     "fs_scan_paths":      "/etc,/usr,/var,/opt,/srv,/home,/root,/bin,/sbin,/lib",

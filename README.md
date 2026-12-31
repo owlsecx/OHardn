@@ -4,22 +4,25 @@
 sysctl · users · sudoers · filesystem · SUID/SGID · services · network · score · grade · baseline · diff</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-OScan-0a0a0a?style=flat-square&labelColor=b30000" alt="Category OScan"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3.8+"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OScan-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
   <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OHardn/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OHardn/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Audit only hosts you own or are permitted to assess. **OHardn is strictly audit-only** — it never changes a system setting. `--suggest` writes a recommended snippet to a path you choose; it is never applied automatically. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED USE ONLY.** Audit only hosts you own or are permitted to
+> assess. **OHardn is strictly audit-only** — it never changes a system setting.
+> `--suggest` writes a recommended snippet to a path you choose; it is never
+> applied automatically.
 
 ## 📌 Overview
 
@@ -35,7 +38,7 @@ risky binaries, `/tmp` sticky bit, critical file perms), lists enabled **systemd
 services & timers** against an allowlist, and summarises **network exposure**.
 It produces a weighted **0–100 score**, an **A–F grade**, per-category subscores
 and per-finding **remediation**, plus JSON **baseline** snapshots with regression
-**diff**, and exports to TXT / MD / JSON / CSV.
+**diff**, and exports to HTML / TXT / MD / JSON / CSV.
 
 ## 💭 Why I built this
 
@@ -57,14 +60,15 @@ baseline so I can catch regressions — and never, ever touches a setting.
 - **Score & grade** — weighted 0–100, A–F, per-category subscores, remediation per finding
 - **Baseline / diff** — JSON snapshots + regression diff
 - `--suggest` sysctl snippet writer (never applied), `--root` for mounted images / chroots
-- Export: **TXT · Markdown · JSON · CSV**, interactive menu TUI + full non-interactive CLI
+- Export: **HTML · TXT · Markdown · JSON · CSV**, interactive menu TUI + full non-interactive CLI
+- **Accepted findings** — a JSON list with reason and end date keeps known exceptions out of the score
+- **No false A** — an empty tree or a file that is no sudoers policy is refused instead of graded
 
 ## ⚙️ Requirements
 
-- **Linux**
-- Prebuilt binary: nothing else needed
-- From source: Python 3.8+, standard library only
-- System tools: `systemctl` (optional, for the services module)
+- **OS:** Linux (Debian / Owl OS / Ubuntu / Kali / Arch)
+- **Python:** 3.8+
+- **Dependencies:** Python standard library only (no external pip packages required)
 
 ## 📥 Install
 
@@ -88,7 +92,23 @@ OHardn --all --save-baseline         # snapshot to ~/OHardn/baselines/<host>.jso
 OHardn --all --diff base.json        # compare against a baseline
 OHardn --suggest ~/60-ohardn.conf    # write recommended sysctl snippet (never applied)
 OHardn --root /mnt/image --all       # audit a mounted image / chroot (files only)
+OHardn --root ./image -o report.html            # the file name decides the format
+OHardn --root ./image --accept accepted.json    # known exceptions, see below
 ```
+
+Exit codes: `0` done, `1` error or a tree or file that cannot be graded, `2` the
+`--fail-on` level was reached or `--diff` found a regression.
+
+### Accepted findings
+
+```json
+[
+  {"rule": "sysctl.kernel.sysrq", "where": "*", "reason": "decided by the team", "expires": "2027-06-30"}
+]
+```
+
+`rule` is the `id` of a finding in the JSON or CSV report. `where` is compared with the file, `file:line`, the target and the evidence of a finding and may
+use `*` and `?`; `expires` is optional. Accepted findings leave the score but stay listed.
 
 Exit codes: `0` ok · `1` error · `2` `--fail-on` threshold hit / regression.
 
@@ -98,21 +118,29 @@ A Python package (`ohardn/`): `colour_design_system`, `ui_primitives`,
 `identity_constants`, `config`, `finding_model`, `safe_access`, the audit
 modules (`module_sysctl`, `module_users`, `module_sudoers`, `module_filesystem`,
 `module_services`, `module_network`), `audit_engine`, `rendering`, `exports`,
-`save_clipboard`, `baseline_diff`, `interactive_modules`, `menu`, `cli_mode` and
+`save_clipboard`, `baseline_diff`, `interactive_modules`, `menu`, `accepted`, `html_report`, `htmlkit`, `interrupt`, `recognise`, `view`, `cli_mode` and
 `entry_point`.
+
+---
 
 ## 🤝 Feedback and security
 
 Report suspected vulnerabilities privately to **team@owlsec.org**. See the [security policy](https://github.com/owlsecx/owl-os/blob/main/SECURITY.md).
 
-For non-security bugs and suggestions, [open an issue](https://github.com/owlsecx/OHardn/issues).
+For non-security bugs and suggestions, [open an issue](https://github.com/owlsecx/OHardn/issues). Pull requests are welcome.
 
-See [TRUST.md](https://github.com/owlsecx/owl-os/blob/main/TRUST.md) for release verification and licensing information.
+---
 
 ## 📦 Part of OwlSec Toolkit
 
 This tool is part of the [OwlSec collection](https://github.com/owlsecx/owl-os#tools) of 313 open-source tools. [Owl OS 1.0 Security Core](https://owlsec.org) includes 275+ original tools and 100+ industry-standard tools.
 
+🔗 [owlsec.org](https://owlsec.org)
+
+---
+
 ## ©️ License
 
-© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU General Public License v3.0 only](LICENSE) (SPDX: `GPL-3.0-only`).
+© 2026 Khaled.s.Haddad / Owlsec LLC
+
+Released under the [GNU General Public License v3.0 only](LICENSE) (SPDX: `GPL-3.0-only`).

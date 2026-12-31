@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from .accepted import accepted_text
+from .html_report import report_to_html
 import csv
 import io
 import json
@@ -50,7 +52,7 @@ def report_to_txt(report: Dict[str, Any], include_pass: bool = False) -> str:
             if s["category"] == cat:
                 b.write(f"[SKIP] {s['reason']}\n")
     b.write("\n" + "=" * 72 + "\nAudit-only report. OHardn does not modify system settings.\n")
-    return b.getvalue()
+    return b.getvalue() + accepted_text(report)
 
 def _md_escape(s: str) -> str:
     return s.replace("|", "\\|").replace("\n", " ")
@@ -88,7 +90,7 @@ def report_to_md(report: Dict[str, Any]) -> str:
             L.append(f"\n> skipped: {s}")
         L.append("")
     L.append("---\n_Audit-only. OHardn never modifies system settings._")
-    return "\n".join(L) + "\n"
+    return "\n".join(L) + "\n" + accepted_text(report, "md")
 
 def _jsonable(report: Dict[str, Any]) -> Dict[str, Any]:
     return json.loads(json.dumps(report, default=str))
@@ -107,4 +109,6 @@ def report_to_csv(report: Dict[str, Any]) -> str:
                     f["evidence"].splitlines()[0] if f["evidence"] else ""])
     return b.getvalue()
 
-_FORMATS = {"txt": report_to_txt, "md": report_to_md, "json": report_to_json, "csv": report_to_csv}
+_FORMATS = {"txt": report_to_txt, "md": report_to_md, "json": report_to_json, "csv": report_to_csv,
+    "html": report_to_html,
+}
